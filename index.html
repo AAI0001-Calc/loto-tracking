@@ -92,8 +92,12 @@
       .user-row .who{ min-width:0; line-height:1.3; }
       .user-row .who b{ font-size:15px; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
       .user-row .who span{ font-size:12.5px; color:var(--muted); font-family:"JetBrains Mono",monospace; }
-      .btn-reset-pw{ margin-left:auto; flex:none; background:var(--surface); color:var(--red-ink); border:2px solid var(--red); border-radius:10px; font-family:inherit; font-weight:800; font-size:13.5px; padding:10px 12px; cursor:pointer; min-height:44px; }
+      .user-row .row-btns{ margin-left:auto; flex:none; display:flex; gap:8px; }
+      .btn-edit-user{ flex:none; background:var(--surface); color:var(--green-ink); border:2px solid var(--green); border-radius:10px; font-family:inherit; font-weight:800; font-size:13.5px; padding:10px 12px; cursor:pointer; min-height:44px; }
+      .btn-edit-user:active{ transform:scale(.98); }
+      .btn-reset-pw{ flex:none; background:var(--surface); color:var(--red-ink); border:2px solid var(--red); border-radius:10px; font-family:inherit; font-weight:800; font-size:13.5px; padding:10px 12px; cursor:pointer; min-height:44px; }
       .btn-reset-pw:active{ transform:scale(.98); }
+      .field-input[readonly]{ opacity:.6; }
       .btn-add-user{ width:100%; background:var(--green); color:#fff; border:none; border-radius:11px; font-family:inherit; font-weight:800; font-size:15.5px; padding:13px; cursor:pointer; min-height:50px; margin-top:16px; }
       .btn-add-user:active{ transform:scale(.985); }
       .forced{ position:absolute; inset:0; z-index:70; display:none; }
@@ -532,7 +536,47 @@
           </form>
         </div>
 
-        <!-- Admin confirm sheet (reset password / add user) -->
+        <!-- Edit user sheet (admin) -->
+        <div class="sheet" id="sheetEditUser" role="dialog" aria-label="Edit user">
+          <div class="grab"></div>
+          <h3>✏️ Edit User</h3>
+          <p class="sheet-sub">Update the worker's name, position or location / shift. The employee ID cannot be changed, and their password is not affected.</p>
+          <form id="editUserForm" autocomplete="off">
+            <label class="field-label" for="editId" style="margin-top:0;">Employee ID</label>
+            <input id="editId" class="field-input" readonly aria-readonly="true" />
+            <label class="field-label" for="editName">Name</label>
+            <input id="editName" class="field-input" placeholder="Full name" />
+            <label class="field-label" for="editPosition">Position</label>
+            <select id="editPosition" class="field-input">
+              <option value="">Select position</option>
+              <option>Technician</option>
+              <option>Senior Technician</option>
+              <option>Junior Technician</option>
+              <option>Engineer</option>
+              <option>Senior Engineer</option>
+              <option>Assistant Manager</option>
+              <option>Manager</option>
+              <option>General Manager</option>
+              <option>Assistant</option>
+            </select>
+            <label class="field-label" for="editLocation">Location / Shift</label>
+            <select id="editLocation" class="field-input">
+              <option value="">Select location</option>
+              <option>Office</option>
+              <option>Shift A</option>
+              <option>Shift B</option>
+              <option>Shift C</option>
+              <option>Shift D</option>
+            </select>
+            <p class="login-error" id="editUserError" style="margin:14px 0 0;"></p>
+            <div class="sheet-btns" style="margin-top:16px;">
+              <button class="btn-cancel" data-close type="button">Cancel</button>
+              <button class="btn-confirm green" type="submit">Save Changes</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Admin confirm sheet (reset password / add user / edit user) -->
         <div class="sheet" id="sheetAdminConfirm" role="dialog" aria-label="Confirm admin action">
           <div class="grab"></div>
           <h3 id="adminConfirmTitle">Confirm</h3>
@@ -950,6 +994,7 @@
           $("sheetAction").classList.remove("show");
           $("sheetReset").classList.remove("show");
           $("sheetChangePw").classList.remove("show");
+          $("sheetEditUser").classList.remove("show");
           $("sheetAdminConfirm").classList.remove("show");
           $("sheetTempPw").classList.remove("show");
           ["changeCurrent","changeNew","changeConfirm","adminConfirmPw"].forEach(function(id){
@@ -1350,7 +1395,9 @@
             var title = u.name || ("Employee ID " + u.id);
             var sub = "ID " + u.id + (u.pos ? " · " + u.pos : "") + (u.loc ? " · " + u.loc : "");
             return '<div class="user-row"><div class="who"><b>' + esc(title) + '</b><span>' + esc(sub) + '</span></div>' +
-                   '<button class="btn-reset-pw" type="button" data-reset-id="' + esc(u.id) + '" data-reset-name="' + esc(u.name) + '">Reset password</button></div>';
+                   '<div class="row-btns">' +
+                   '<button class="btn-edit-user" type="button" data-edit-id="' + esc(u.id) + '" data-edit-name="' + esc(u.name) + '" data-edit-pos="' + esc(u.pos) + '" data-edit-loc="' + esc(u.loc) + '">Edit</button>' +
+                   '<button class="btn-reset-pw" type="button" data-reset-id="' + esc(u.id) + '" data-reset-name="' + esc(u.name) + '">Reset password</button></div></div>';
           }).join("");
         }
         $("adminSearch").addEventListener("input", function(){
@@ -1358,11 +1405,34 @@
           renderAdminResults();
         });
         $("adminResults").addEventListener("click", function(ev){
+          if(!canReset(currentUser)) return;
+          var editBtn = ev.target.closest("[data-edit-id]");
+          if(editBtn){
+            $("editId").value = editBtn.getAttribute("data-edit-id") || "";
+            $("editName").value = editBtn.getAttribute("data-edit-name") || "";
+            $("editPosition").value = editBtn.getAttribute("data-edit-pos") || "";
+            $("editLocation").value = editBtn.getAttribute("data-edit-loc") || "";
+            showSheetError("editUserError", "");
+            closeSheets(); openSheet("sheetEditUser");
+            return;
+          }
           var btn = ev.target.closest("[data-reset-id]");
-          if(!btn || !canReset(currentUser)) return;
+          if(!btn) return;
           openAdminConfirm({ kind:"reset",
             targetId: btn.getAttribute("data-reset-id"),
             targetName: btn.getAttribute("data-reset-name") || "" });
+        });
+        $("editUserForm").addEventListener("submit", function(ev){
+          ev.preventDefault();
+          if(!canReset(currentUser)) return;
+          var id = $("editId").value.trim(), name = $("editName").value.trim();
+          var pos = $("editPosition").value, loc = $("editLocation").value;
+          if(!id || !name || !pos || !loc){
+            showSheetError("editUserError", "Fill in Name, Position and Location / Shift.");
+            return;
+          }
+          showSheetError("editUserError", "");
+          openAdminConfirm({ kind:"edit", targetId:id, targetName:name, pos:pos, loc:loc });
         });
         $("addUserForm").addEventListener("submit", function(ev){
           ev.preventDefault();
@@ -1390,11 +1460,17 @@
               "? They will get a temporary password and must change it on first login.<br /><br />Enter your own password to confirm.";
             $("btnAdminConfirm").textContent = "Reset Password";
             $("btnAdminConfirm").classList.remove("green");
-          } else {
+          } else if(pending.kind === "add"){
             $("adminConfirmTitle").textContent = "Add User?";
             $("adminConfirmSub").innerHTML = "Add " + who + " as " + esc(pending.pos) + " · " + esc(pending.loc) +
               "? They will get a temporary password and must change it on first login.<br /><br />Enter your own password to confirm.";
             $("btnAdminConfirm").textContent = "Add User";
+            $("btnAdminConfirm").classList.add("green");
+          } else {
+            $("adminConfirmTitle").textContent = "Save Changes?";
+            $("adminConfirmSub").innerHTML = "Save " + who + " as " + esc(pending.pos) + " · " + esc(pending.loc) +
+              "? Their employee ID and password stay the same.<br /><br />Enter your own password to confirm.";
+            $("btnAdminConfirm").textContent = "Save Changes";
             $("btnAdminConfirm").classList.add("green");
           }
           showSheetError("adminConfirmError", "");
@@ -1413,12 +1489,37 @@
           var call = pending.kind === "reset"
             ? api("/rest/v1/rpc/admin_reset_password", { method:"POST",
                 body:{ p_admin_emp_id: currentUser.id, p_admin_password: pw, p_target_emp_id: pending.targetId } })
-            : api("/rest/v1/rpc/admin_create_user", { method:"POST",
+            : pending.kind === "add"
+            ? api("/rest/v1/rpc/admin_create_user", { method:"POST",
                 body:{ p_admin_emp_id: currentUser.id, p_admin_password: pw,
                        p_emp_id: pending.targetId, p_name: pending.targetName,
+                       p_position: pending.pos, p_location: pending.loc } })
+            : api("/rest/v1/rpc/admin_update_user", { method:"POST",
+                body:{ p_admin_emp_id: currentUser.id, p_admin_password: pw,
+                       p_target_emp_id: pending.targetId, p_name: pending.targetName,
                        p_position: pending.pos, p_location: pending.loc } });
           call.then(function(temp){
               btn.disabled = false; btn.textContent = btnText;
+              if(pending.kind === "edit"){
+                if(temp !== true){
+                  showSheetError("adminConfirmError", "Not authorized, wrong password, or user not found.");
+                  return;
+                }
+                adminPending = null;
+                if(adminUsersLoaded && adminUsers){
+                  adminUsers.forEach(function(u){
+                    if(u.id === String(pending.targetId)){
+                      u.name = pending.targetName; u.pos = pending.pos; u.loc = pending.loc;
+                    }
+                  });
+                }
+                renderAdminResults();
+                adminUsersTried = false;
+                loadAdminUsers();
+                closeSheets();
+                toast("✅ <b>User updated</b> — " + esc(pending.targetName) + " (ID " + esc(pending.targetId) + ") is now " + esc(pending.pos) + " · " + esc(pending.loc) + ".");
+                return;
+              }
               if(typeof temp !== "string" || !temp){
                 showSheetError("adminConfirmError", pending.kind === "reset"
                   ? "Not authorized, wrong password, or user not found."
