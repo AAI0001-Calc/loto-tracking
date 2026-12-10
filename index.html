@@ -37,8 +37,13 @@
 
       /* Bright theme option */
       .app.bright{ --app-bg:#EAF4FF; --surface:#FFFFFF; --surface2:#D9EBFF; --ink:#0A2536; --muted:#3F6076; --line:#9FC2DE; --red-bg:#FFE3E3; --green-bg:#D8F5E4; }
-      .app.bright .app-head{ background:#0072BC; }
-      .app.bright .tabs{ background:#00588F; }
+      .app.bright .app-head{ background:#42A5F5; }
+      .app.bright .tabs{ background:#1E88E5; }
+      .app.bright .user-chip{ background:#1E88E5; border-color:#1E88E5; }
+      .app.bright .user-chip .who b, .app.bright .user-chip .who span{ color:#fff; }
+      .app.bright .btn-logout{ color:#fff; }
+      .app.bright .theme-seg button{ color:#fff; }
+      .app.bright .tab{ color:#fff; }
       .app.bright .login{ background:#0072BC; }
       .app.bright .login .sub, .app.bright .login label{ color:#D6ECFF; }
       .app.bright .login input{ background:#FFFFFF; border-color:#BFE0F5; color:#0A2536; }
@@ -48,7 +53,7 @@
       .app.bright .toast{ background:#00588F; }
       .theme-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:11px; }
       .theme-row .t-label{ font-size:12px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:#A9BFCE; }
-      .app.bright .theme-row .t-label{ color:#D6ECFF; }
+      .app.bright .theme-row .t-label{ color:#fff; }
       .theme-seg{ display:flex; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.2); border-radius:999px; padding:3px; gap:2px; }
       .theme-seg button{ border:none; background:transparent; color:#D7E3EB; font-family:inherit; font-size:12.5px; font-weight:700; padding:6px 13px; border-radius:999px; cursor:pointer; min-height:32px; }
       .theme-seg button.on{ background:var(--yellow); color:var(--yellow-ink); font-weight:800; }
@@ -78,7 +83,7 @@
       .head-actions{ margin-top:11px; }
       .btn-change-pw{ width:100%; background:rgba(255,255,255,.08); color:#D7E3EB; border:1px solid rgba(255,255,255,.18); font-family:inherit; font-size:13.5px; font-weight:700; padding:9px 12px; border-radius:9px; cursor:pointer; min-height:38px; }
       .btn-change-pw:active{ transform:scale(.99); }
-      .app.bright .btn-change-pw{ background:rgba(255,255,255,.16); color:#fff; }
+      .app.bright .btn-change-pw{ background:#42A5F5; color:#fff; border-color:rgba(255,255,255,.55); }
       .tabs.five .tab{ font-size:12.5px; padding-left:0; padding-right:0; }
       .field-label{ display:block; font-size:12.5px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin:13px 0 7px; }
       .field-input{ width:100%; background:var(--app-bg); border:1.5px solid var(--line); color:var(--ink); border-radius:12px; padding:13px 14px; font-size:16px; font-family:inherit; min-height:50px; }
