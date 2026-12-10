@@ -73,6 +73,34 @@
       .login-foot{ margin-top:auto; padding-top:22px; font-size:12.5px; color:#5F7789; line-height:1.5; }
       .login .theme-row{ margin:0 0 20px; }
 
+      .login-hint{ margin:12px 2px 0; font-size:13.5px; color:#9FB4C1; line-height:1.45; }
+      .app.bright .login-hint{ color:#D6ECFF; }
+      .head-actions{ margin-top:11px; }
+      .btn-change-pw{ width:100%; background:rgba(255,255,255,.08); color:#D7E3EB; border:1px solid rgba(255,255,255,.18); font-family:inherit; font-size:13.5px; font-weight:700; padding:9px 12px; border-radius:9px; cursor:pointer; min-height:38px; }
+      .btn-change-pw:active{ transform:scale(.99); }
+      .app.bright .btn-change-pw{ background:rgba(255,255,255,.16); color:#fff; }
+      .tabs.five .tab{ font-size:12.5px; padding-left:0; padding-right:0; }
+      .field-label{ display:block; font-size:12.5px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin:13px 0 7px; }
+      .field-input{ width:100%; background:var(--app-bg); border:1.5px solid var(--line); color:var(--ink); border-radius:12px; padding:13px 14px; font-size:16px; font-family:inherit; min-height:50px; }
+      .field-input:focus{ outline:2px solid var(--yellow); outline-offset:1px; border-color:transparent; }
+      select.field-input{ appearance:auto; }
+      .admin-card{ background:var(--surface); border:1.5px solid var(--line); border-radius:var(--radius); padding:15px 14px 16px; margin-bottom:14px; }
+      .admin-card h4{ margin:0 0 5px; font-size:16.5px; font-weight:800; }
+      .admin-card > p{ margin:0 0 12px; font-size:13.5px; color:var(--muted); line-height:1.5; }
+      .admin-hint{ font-size:13.5px; color:var(--muted); line-height:1.5; margin:10px 2px 0; }
+      .user-row{ display:flex; align-items:center; gap:10px; padding:11px 0; border-top:1px solid var(--line); }
+      .user-row .who{ min-width:0; line-height:1.3; }
+      .user-row .who b{ font-size:15px; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .user-row .who span{ font-size:12.5px; color:var(--muted); font-family:"JetBrains Mono",monospace; }
+      .btn-reset-pw{ margin-left:auto; flex:none; background:var(--surface); color:var(--red-ink); border:2px solid var(--red); border-radius:10px; font-family:inherit; font-weight:800; font-size:13.5px; padding:10px 12px; cursor:pointer; min-height:44px; }
+      .btn-reset-pw:active{ transform:scale(.98); }
+      .btn-add-user{ width:100%; background:var(--green); color:#fff; border:none; border-radius:11px; font-family:inherit; font-weight:800; font-size:15.5px; padding:13px; cursor:pointer; min-height:50px; margin-top:16px; }
+      .btn-add-user:active{ transform:scale(.985); }
+      .forced{ position:absolute; inset:0; z-index:70; display:none; }
+      .forced.show{ display:flex; }
+      .temp-box{ width:100%; font-family:"JetBrains Mono",monospace; font-weight:700; font-size:26px; letter-spacing:.06em; text-align:center; background:var(--surface2); border:2px dashed var(--yellow); border-radius:12px; padding:16px 10px; color:var(--ink); margin-bottom:12px; min-height:64px; }
+      .temp-note{ font-size:14px; color:var(--muted); line-height:1.55; margin:0 0 16px; }
+
       /* Boot / loading overlay */
       .boot{ position:absolute; inset:0; z-index:50; background:var(--navy2); color:#EAF1F5; display:none; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:28px; text-align:center; }
       .boot.show{ display:flex; }
@@ -289,14 +317,15 @@
               <svg viewBox="0 0 24 24" fill="none"><rect x="5" y="10.5" width="14" height="9.5" rx="2" fill="#231a00"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7" stroke="#231a00" stroke-width="2.4"/><circle cx="12" cy="15.2" r="1.7" fill="#FFB800"/></svg>
             </div>
             <h3>LOTO Tracking</h3>
-            <p class="sub">Lockout / Tagout — PS1 TCS<br />Sign in with your employee ID and the shared password.</p>
+            <p class="sub">Lockout / Tagout — PS1 TCS<br />Sign in with your employee ID and your password.</p>
             <div class="login-error" id="loginError">ID not registered or wrong password.</div>
             <form id="loginForm" autocomplete="off">
               <label for="loginId">Employee ID (Username)</label>
               <input id="loginId" inputmode="numeric" placeholder="Your employee ID" />
               <label for="loginPw">Password</label>
-              <input id="loginPw" type="password" placeholder="Shared password" />
+              <input id="loginPw" type="password" placeholder="Your password" />
               <button class="btn-login" id="btnLogin" type="submit">Sign In</button>
+              <p class="login-hint">Forgot your password? Ask your admin to reset it.</p>
             </form>
             <p class="login-foot">Only workers on the registered list may install / remove LOTO. Every action is recorded with name, ID, date &amp; time.</p>
           </div>
@@ -321,12 +350,16 @@
                 <button type="button" data-theme-val="bright">☀ Bright</button>
               </div>
             </div>
+            <div class="head-actions">
+              <button class="btn-change-pw" id="btnChangePw" type="button">🔑 Change password</button>
+            </div>
           </div>
-          <nav class="tabs" aria-label="Main sections">
+          <nav class="tabs" id="mainTabs" aria-label="Main sections">
             <button class="tab on" data-tab="cari" type="button">Search</button>
             <button class="tab" data-tab="plan" type="button">Plan View</button>
             <button class="tab" data-tab="aktif" type="button">Active<span class="count" id="aktifCount" style="display:none;">0</span></button>
             <button class="tab" data-tab="sejarah" type="button">History</button>
+            <button class="tab" data-tab="admin" id="tabAdmin" type="button" style="display:none;">Admin</button>
           </nav>
           <div class="pending-bar" id="pendingBar" style="display:none;" role="status"></div>
 
@@ -402,6 +435,51 @@
               <button class="btn-reset" id="btnReset" type="button">Reset All LOTO Records</button>
             </div>
           </div>
+
+          <!-- ADMIN (authorized persons only) -->
+          <div class="panel" id="panel-admin">
+            <h3 class="sec-title">Admin</h3>
+            <div class="admin-card">
+              <h4>Reset a Worker's Password</h4>
+              <p>Search by employee ID or name, then reset. The worker gets a temporary password and must change it on first login.</p>
+              <input id="adminSearch" class="field-input" type="search" placeholder="Search by employee ID or name…" aria-label="Search worker by employee ID or name" />
+              <div id="adminResults"></div>
+            </div>
+            <div class="admin-card">
+              <h4>Add User</h4>
+              <p>Add a new worker to the registered list. They get a temporary password and must change it on first login.</p>
+              <form id="addUserForm" autocomplete="off">
+                <label class="field-label" for="addId" style="margin-top:0;">Employee ID</label>
+                <input id="addId" class="field-input" inputmode="numeric" placeholder="New employee ID" />
+                <label class="field-label" for="addName">Name</label>
+                <input id="addName" class="field-input" placeholder="Full name" />
+                <label class="field-label" for="addPosition">Position</label>
+                <select id="addPosition" class="field-input">
+                  <option value="">Select position</option>
+                  <option>Technician</option>
+                  <option>Senior Technician</option>
+                  <option>Junior Technician</option>
+                  <option>Engineer</option>
+                  <option>Senior Engineer</option>
+                  <option>Assistant Manager</option>
+                  <option>Manager</option>
+                  <option>General Manager</option>
+                  <option>Assistant</option>
+                </select>
+                <label class="field-label" for="addLocation">Location</label>
+                <select id="addLocation" class="field-input">
+                  <option value="">Select location</option>
+                  <option>Office</option>
+                  <option>Shift A</option>
+                  <option>Shift B</option>
+                  <option>Shift C</option>
+                  <option>Shift D</option>
+                </select>
+                <p class="login-error" id="addUserError" style="margin:14px 0 0;"></p>
+                <button class="btn-add-user" type="submit">Add User</button>
+              </form>
+            </div>
+          </div>
         </div>
 
         <!-- Scrim + sheets -->
@@ -423,13 +501,63 @@
         <div class="sheet" id="sheetReset" role="dialog" aria-label="Reset LOTO data">
           <div class="grab"></div>
           <h3>⚠ Reset All LOTO Data?</h3>
-          <p class="sheet-sub">This permanently deletes <b>every</b> LOTO install / removal record. All equipment returns to Standby-Operating and the history is emptied. The equipment list stays as it is.<br /><br />Use this only to start clean — for example right before the system goes live.<br /><br />To confirm, re-enter the shared password below. The database checks both your ID and your position before anything is deleted.</p>
-          <label for="resetPw" style="display:block; font-size:12.5px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin:0 0 7px;">Shared Password</label>
-          <input id="resetPw" type="password" placeholder="Re-enter the shared password" autocomplete="off" style="width:100%; background:var(--app-bg); border:1.5px solid var(--line); color:var(--ink); border-radius:12px; padding:13px 14px; font-size:16px; font-family:inherit; margin-bottom:14px; min-height:50px;" />
+          <p class="sheet-sub">This permanently deletes <b>every</b> LOTO install / removal record. All equipment returns to Standby-Operating and the history is emptied. The equipment list stays as it is.<br /><br />Use this only to start clean — for example right before the system goes live.<br /><br />To confirm, re-enter your own password below. The database checks both your ID and your position before anything is deleted.</p>
+          <label for="resetPw" style="display:block; font-size:12.5px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin:0 0 7px;">Your Password</label>
+          <input id="resetPw" type="password" placeholder="Re-enter your own password" autocomplete="off" style="width:100%; background:var(--app-bg); border:1.5px solid var(--line); color:var(--ink); border-radius:12px; padding:13px 14px; font-size:16px; font-family:inherit; margin-bottom:14px; min-height:50px;" />
           <p class="login-error" id="resetError" style="margin-bottom:14px;"></p>
           <div class="sheet-btns">
             <button class="btn-cancel" data-close type="button">Cancel</button>
             <button class="btn-confirm" id="btnResetConfirm" type="button">Yes — Delete All Records</button>
+          </div>
+        </div>
+
+
+        <!-- Change password sheet (voluntary) -->
+        <div class="sheet" id="sheetChangePw" role="dialog" aria-label="Change password">
+          <div class="grab"></div>
+          <h3>🔑 Change Password</h3>
+          <p class="sheet-sub">Your password is yours alone — only you know it. Enter your current password, then choose a new one (min 6 characters).</p>
+          <form id="changePwForm" autocomplete="off">
+            <label class="field-label" for="changeCurrent" style="margin-top:0;">Current Password</label>
+            <input id="changeCurrent" class="field-input" type="password" placeholder="Your current password" />
+            <label class="field-label" for="changeNew">New Password</label>
+            <input id="changeNew" class="field-input" type="password" placeholder="Min 6 characters" />
+            <label class="field-label" for="changeConfirm">Confirm New Password</label>
+            <input id="changeConfirm" class="field-input" type="password" placeholder="Type the new password again" />
+            <p class="login-error" id="changePwError" style="margin:14px 0 0;"></p>
+            <div class="sheet-btns" style="margin-top:16px;">
+              <button class="btn-cancel" data-close type="button">Cancel</button>
+              <button class="btn-confirm green" id="btnChangePwConfirm" type="submit">Change Password</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Admin confirm sheet (reset password / add user) -->
+        <div class="sheet" id="sheetAdminConfirm" role="dialog" aria-label="Confirm admin action">
+          <div class="grab"></div>
+          <h3 id="adminConfirmTitle">Confirm</h3>
+          <p class="sheet-sub" id="adminConfirmSub"></p>
+          <form id="adminConfirmForm" autocomplete="off">
+            <label class="field-label" for="adminConfirmPw" style="margin-top:0;">Your Password</label>
+            <input id="adminConfirmPw" class="field-input" type="password" placeholder="Re-enter your own password" />
+            <p class="login-error" id="adminConfirmError" style="margin:14px 0 0;"></p>
+            <div class="sheet-btns" style="margin-top:16px;">
+              <button class="btn-cancel" data-close type="button">Cancel</button>
+              <button class="btn-confirm" id="btnAdminConfirm" type="submit">Confirm</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Temporary password sheet (shown once) -->
+        <div class="sheet" id="sheetTempPw" role="dialog" aria-label="Temporary password">
+          <div class="grab"></div>
+          <h3>Temporary Password</h3>
+          <p class="sheet-sub" id="tempWho"></p>
+          <input id="tempPwBox" class="temp-box" type="text" readonly aria-label="Temporary password" />
+          <p class="temp-note">Give this to the worker — they must change it on first login. It is shown only once.</p>
+          <div class="sheet-btns">
+            <button class="btn-cancel" id="btnTempDone" type="button">Done</button>
+            <button class="btn-confirm green" id="btnTempCopy" type="button">Copy Password</button>
           </div>
         </div>
 
@@ -459,6 +587,27 @@
           <p class="pv-cap" id="pvCap">Reference photo for this equipment.</p>
         </div>
 
+
+        <!-- Forced change-password (temporary password, cannot be dismissed) -->
+        <div class="forced" id="forcedPw" role="dialog" aria-modal="true" aria-label="Set your password">
+          <div class="login" style="display:flex; flex-direction:column; flex:1;">
+            <div class="lock-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><rect x="5" y="10.5" width="14" height="9.5" rx="2" fill="#231a00"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7" stroke="#231a00" stroke-width="2.4"/><circle cx="12" cy="15.2" r="1.7" fill="#FFB800"/></svg>
+            </div>
+            <h3>Set Your Password</h3>
+            <p class="sub">You signed in with a temporary password. Choose your own password to continue — only you will know it.</p>
+            <div class="login-error" id="forcedError"></div>
+            <form id="forcedForm" autocomplete="off">
+              <label for="forcedNew">New Password</label>
+              <input id="forcedNew" type="password" placeholder="Min 6 characters" />
+              <label for="forcedConfirm">Confirm New Password</label>
+              <input id="forcedConfirm" type="password" placeholder="Type the new password again" />
+              <button class="btn-login" id="btnForced" type="submit">Set Password &amp; Continue</button>
+            </form>
+            <p class="login-foot">Your password is yours alone — do not share it. Every LOTO action is recorded under your ID.</p>
+          </div>
+        </div>
+
         <!-- Boot / loading overlay -->
         <div class="boot" id="boot">
           <div class="spin" id="bootSpin"></div>
@@ -485,8 +634,9 @@
         "use strict";
         /* ================= Supabase backend (project loto-ps1) =================
            The app talks to the PostgREST Data API with the publishable (anon)
-           key only. Login is checked server-side by the check_login RPC; the
-           users and app_settings tables are never read from the app. */
+           key only. Login is checked server-side by the check_login RPC
+           against each worker's own password; password hashes are never
+           read from the app. */
         var SB_URL = "https://cukyfihpdydoqduszfyr.supabase.co";
         var SB_KEY = "sb_publishable_gndj30gLXWd0Q_l-rDLViA_-vCiLnqi";
         var SESSION_KEY = "lotoSessionV1";
@@ -799,6 +949,12 @@
           $("sheetDetail").classList.remove("show");
           $("sheetAction").classList.remove("show");
           $("sheetReset").classList.remove("show");
+          $("sheetChangePw").classList.remove("show");
+          $("sheetAdminConfirm").classList.remove("show");
+          $("sheetTempPw").classList.remove("show");
+          ["changeCurrent","changeNew","changeConfirm","adminConfirmPw"].forEach(function(id){
+            var el = $(id); if(el) el.value = "";
+          });
         }
         function openDetail(idx){
           var e = equipment[idx]; if(!e) return; selected = e;
@@ -1001,14 +1157,18 @@
            registered position (check_login's job_title, kept in the session)
            is Assistant Manager / Manager / General Manager. The actual check
            is enforced server-side by the reset_loto_events RPC, which also
-           re-verifies the shared password — the app never deletes directly. */
+           re-verifies the admin's own password — the app never deletes directly. */
         function canReset(user){
           if(!user) return false;
           if(String(user.id) === "2114") return true;
           return ["Assistant Manager","Manager","General Manager"].indexOf(user.pos || "") !== -1;
         }
         function updateResetVisibility(){
-          $("dangerZone").style.display = canReset(currentUser) ? "" : "none";
+          var admin = canReset(currentUser);
+          $("dangerZone").style.display = admin ? "" : "none";
+          $("tabAdmin").style.display = admin ? "" : "none";
+          $("mainTabs").classList.toggle("five", admin);
+          if(!admin && $("panel-admin").classList.contains("on")) switchTab("cari");
         }
         $("btnReset").addEventListener("click", function(){
           if(!canReset(currentUser)) return;
@@ -1022,7 +1182,7 @@
           var pw = $("resetPw").value;
           var errBox = $("resetError");
           if(!pw){
-            errBox.textContent = "Enter the shared password to confirm the reset.";
+            errBox.textContent = "Enter your own password to confirm the reset.";
             errBox.classList.add("show");
             return;
           }
@@ -1046,6 +1206,271 @@
               errBox.textContent = "Reset failed (" + (err.message || "connection problem") + ") — the records are unchanged. Check your connection and try again.";
               errBox.classList.add("show");
             });
+        });
+
+        /* ================= Per-user passwords + Admin =================
+           Each worker has their own password (check_login verifies it
+           server-side). A temporary password (first login, admin reset, or
+           new user) sets must_change_password, and the forced sheet below
+           blocks the app until the worker sets their own. The Admin tab is
+           gated by canReset() — the same authorized persons as Data Reset —
+           and every admin RPC re-verifies the admin's own password. */
+        var pendingUser = null, pendingPw = "";
+        var adminUsers = null, adminUsersLoaded = false, adminUsersTried = false;
+        var adminPending = null;
+
+        function newPwError(newPw, confirmPw){
+          if(!newPw || newPw.length < 6) return "New password too short (min 6 characters)";
+          if(newPw !== confirmPw) return "New passwords do not match.";
+          return "";
+        }
+        function showSheetError(id, msg){
+          var box = $(id);
+          box.textContent = msg;
+          box.classList.toggle("show", !!msg);
+        }
+
+        /* Forced change after signing in with a temporary password.
+           The session is only saved and the app only entered after the
+           new password is set, so reloading cannot bypass this sheet. */
+        function showForcedPw(user, pw){
+          pendingUser = user; pendingPw = pw;
+          $("forcedNew").value = ""; $("forcedConfirm").value = "";
+          showSheetError("forcedError", "");
+          var btn = $("btnForced"); btn.disabled = false; btn.textContent = "Set Password & Continue";
+          $("forcedPw").classList.add("show");
+        }
+        $("forcedForm").addEventListener("submit", function(ev){
+          ev.preventDefault();
+          if(!pendingUser) return;
+          var newPw = $("forcedNew").value;
+          var err = newPwError(newPw, $("forcedConfirm").value);
+          if(err){ showSheetError("forcedError", err); return; }
+          var btn = $("btnForced");
+          btn.disabled = true; btn.textContent = "Setting Password…";
+          api("/rest/v1/rpc/change_own_password", { method:"POST",
+            body:{ p_emp_id: pendingUser.id, p_old_password: pendingPw, p_new_password: newPw } })
+            .then(function(ok){
+              btn.disabled = false; btn.textContent = "Set Password & Continue";
+              if(ok !== true){ showSheetError("forcedError", "Current password wrong"); return; }
+              var user = pendingUser;
+              pendingUser = null; pendingPw = "";
+              $("forcedNew").value = ""; $("forcedConfirm").value = "";
+              $("forcedPw").classList.remove("show");
+              try { localStorage.setItem(SESSION_KEY, JSON.stringify(user)); } catch(e){}
+              afterLogin(user, false);
+            })
+            .catch(function(){
+              btn.disabled = false; btn.textContent = "Set Password & Continue";
+              showSheetError("forcedError", "Could not reach the LOTO database. Check your connection and try again.");
+            });
+        });
+
+        /* Voluntary change password (everyone, from the header). */
+        $("btnChangePw").addEventListener("click", function(){
+          if(!currentUser) return;
+          showSheetError("changePwError", "");
+          var btn = $("btnChangePwConfirm"); btn.disabled = false; btn.textContent = "Change Password";
+          closeSheets(); openSheet("sheetChangePw");
+        });
+        $("changePwForm").addEventListener("submit", function(ev){
+          ev.preventDefault();
+          if(!currentUser) return;
+          var oldPw = $("changeCurrent").value;
+          var newPw = $("changeNew").value;
+          if(!oldPw){ showSheetError("changePwError", "Enter your current password."); return; }
+          var err = newPwError(newPw, $("changeConfirm").value);
+          if(err){ showSheetError("changePwError", err); return; }
+          var btn = $("btnChangePwConfirm");
+          btn.disabled = true; btn.textContent = "Changing…";
+          api("/rest/v1/rpc/change_own_password", { method:"POST",
+            body:{ p_emp_id: currentUser.id, p_old_password: oldPw, p_new_password: newPw } })
+            .then(function(ok){
+              btn.disabled = false; btn.textContent = "Change Password";
+              if(ok !== true){ showSheetError("changePwError", "Current password wrong"); return; }
+              closeSheets();
+              toast("✅ <b>Password changed</b> — use your new password next time you sign in.");
+            })
+            .catch(function(){
+              btn.disabled = false; btn.textContent = "Change Password";
+              showSheetError("changePwError", "Could not reach the LOTO database. Check your connection and try again.");
+            });
+        });
+
+        /* Admin: worker search. Tries the registered list first; if the
+           database does not expose it to the app, falls back to workers
+           known from the LOTO history plus a direct employee-ID entry —
+           the reset RPC itself verifies the target server-side either way. */
+        function knownUsers(){
+          var map = {};
+          if(currentUser) map[String(currentUser.id)] = { id:String(currentUser.id), name:currentUser.name, pos:currentUser.pos || "", loc:currentUser.loc || "" };
+          history.forEach(function(h){
+            if(h.id != null && h.who && !map[String(h.id)])
+              map[String(h.id)] = { id:String(h.id), name:h.who, pos:"", loc:"" };
+          });
+          return Object.keys(map).map(function(k){ return map[k]; });
+        }
+        function loadAdminUsers(){
+          if(adminUsersTried || !canReset(currentUser)) return;
+          adminUsersTried = true;
+          api("/rest/v1/users?select=emp_id,name,job_title,location&order=emp_id.asc&limit=500")
+            .then(function(rows){
+              if(Array.isArray(rows) && rows.length){
+                adminUsers = rows.map(function(r){
+                  return { id:String(r.emp_id), name:r.name || "", pos:r.job_title || "", loc:r.location || "" };
+                });
+                adminUsersLoaded = true;
+              }
+              renderAdminResults();
+            })
+            .catch(function(){ renderAdminResults(); });
+        }
+        function renderAdminResults(){
+          var box = $("adminResults");
+          if(!box) return;
+          var q = $("adminSearch").value.trim();
+          if(!q){
+            box.innerHTML = '<p class="admin-hint">Type a worker\'s employee ID or name to find them.</p>';
+            return;
+          }
+          var ql = q.toLowerCase();
+          var source = adminUsersLoaded ? adminUsers : knownUsers();
+          var matches = source.filter(function(u){
+            return u.id.indexOf(q) !== -1 || u.name.toLowerCase().indexOf(ql) !== -1;
+          });
+          if(!adminUsersLoaded && /^\d+$/.test(q) &&
+             !matches.some(function(u){ return u.id === q; })){
+            matches.unshift({ id:q, name:"", pos:"", loc:"" });
+          }
+          if(!matches.length){
+            box.innerHTML = '<p class="admin-hint">No worker matches “' + esc(q) + '”. Try the worker\'s employee ID.</p>';
+            return;
+          }
+          box.innerHTML = matches.slice(0, 20).map(function(u){
+            var title = u.name || ("Employee ID " + u.id);
+            var sub = "ID " + u.id + (u.pos ? " · " + u.pos : "") + (u.loc ? " · " + u.loc : "");
+            return '<div class="user-row"><div class="who"><b>' + esc(title) + '</b><span>' + esc(sub) + '</span></div>' +
+                   '<button class="btn-reset-pw" type="button" data-reset-id="' + esc(u.id) + '" data-reset-name="' + esc(u.name) + '">Reset password</button></div>';
+          }).join("");
+        }
+        $("adminSearch").addEventListener("input", function(){
+          loadAdminUsers();
+          renderAdminResults();
+        });
+        $("adminResults").addEventListener("click", function(ev){
+          var btn = ev.target.closest("[data-reset-id]");
+          if(!btn || !canReset(currentUser)) return;
+          openAdminConfirm({ kind:"reset",
+            targetId: btn.getAttribute("data-reset-id"),
+            targetName: btn.getAttribute("data-reset-name") || "" });
+        });
+        $("addUserForm").addEventListener("submit", function(ev){
+          ev.preventDefault();
+          if(!canReset(currentUser)) return;
+          var id = $("addId").value.trim(), name = $("addName").value.trim();
+          var pos = $("addPosition").value, loc = $("addLocation").value;
+          if(!id || !name || !pos || !loc){
+            showSheetError("addUserError", "Fill in Employee ID, Name, Position and Location.");
+            return;
+          }
+          showSheetError("addUserError", "");
+          openAdminConfirm({ kind:"add", targetId:id, targetName:name, pos:pos, loc:loc });
+        });
+
+        /* Admin confirm: the admin re-enters their OWN password; the RPC
+           verifies it (and the admin's authorization) server-side. */
+        function openAdminConfirm(pending){
+          adminPending = pending;
+          var who = pending.targetName
+            ? "<b>" + esc(pending.targetName) + " (ID " + esc(pending.targetId) + ")</b>"
+            : "<b>employee ID " + esc(pending.targetId) + "</b>";
+          if(pending.kind === "reset"){
+            $("adminConfirmTitle").textContent = "Reset Password?";
+            $("adminConfirmSub").innerHTML = "Reset the password for " + who +
+              "? They will get a temporary password and must change it on first login.<br /><br />Enter your own password to confirm.";
+            $("btnAdminConfirm").textContent = "Reset Password";
+            $("btnAdminConfirm").classList.remove("green");
+          } else {
+            $("adminConfirmTitle").textContent = "Add User?";
+            $("adminConfirmSub").innerHTML = "Add " + who + " as " + esc(pending.pos) + " · " + esc(pending.loc) +
+              "? They will get a temporary password and must change it on first login.<br /><br />Enter your own password to confirm.";
+            $("btnAdminConfirm").textContent = "Add User";
+            $("btnAdminConfirm").classList.add("green");
+          }
+          showSheetError("adminConfirmError", "");
+          $("btnAdminConfirm").disabled = false;
+          closeSheets(); openSheet("sheetAdminConfirm");
+        }
+        $("adminConfirmForm").addEventListener("submit", function(ev){
+          ev.preventDefault();
+          if(!adminPending || !currentUser) return;
+          var pw = $("adminConfirmPw").value;
+          if(!pw){ showSheetError("adminConfirmError", "Enter your own password to confirm."); return; }
+          var pending = adminPending;
+          var btn = $("btnAdminConfirm");
+          var btnText = btn.textContent;
+          btn.disabled = true; btn.textContent = "Working…";
+          var call = pending.kind === "reset"
+            ? api("/rest/v1/rpc/admin_reset_password", { method:"POST",
+                body:{ p_admin_emp_id: currentUser.id, p_admin_password: pw, p_target_emp_id: pending.targetId } })
+            : api("/rest/v1/rpc/admin_create_user", { method:"POST",
+                body:{ p_admin_emp_id: currentUser.id, p_admin_password: pw,
+                       p_emp_id: pending.targetId, p_name: pending.targetName,
+                       p_position: pending.pos, p_location: pending.loc } });
+          call.then(function(temp){
+              btn.disabled = false; btn.textContent = btnText;
+              if(typeof temp !== "string" || !temp){
+                showSheetError("adminConfirmError", pending.kind === "reset"
+                  ? "Not authorized, wrong password, or user not found."
+                  : "Not authorized or ID already registered.");
+                return;
+              }
+              var who = pending.targetName
+                ? pending.targetName + " (ID " + pending.targetId + ")"
+                : "employee ID " + pending.targetId;
+              adminPending = null;
+              if(pending.kind === "add"){
+                $("addId").value = ""; $("addName").value = "";
+                $("addPosition").value = ""; $("addLocation").value = "";
+                adminUsersTried = false; adminUsersLoaded = false; adminUsers = null;
+                loadAdminUsers();
+              }
+              closeSheets();
+              showTempPw(temp, who);
+            })
+            .catch(function(){
+              btn.disabled = false; btn.textContent = btnText;
+              showSheetError("adminConfirmError", "Could not reach the LOTO database. Check your connection and try again.");
+            });
+        });
+
+        /* Temporary password: shown once, cleared from the page on close. */
+        function showTempPw(temp, who){
+          $("tempWho").textContent = "For " + who + ".";
+          $("tempPwBox").value = temp;
+          openSheet("sheetTempPw");
+        }
+        function clearTempPw(){
+          var box = $("tempPwBox");
+          if(box) box.value = "";
+          var who = $("tempWho");
+          if(who) who.textContent = "";
+        }
+        $("btnTempDone").addEventListener("click", function(){
+          clearTempPw(); closeSheets();
+        });
+        $("btnTempCopy").addEventListener("click", function(){
+          var box = $("tempPwBox");
+          if(!box.value) return;
+          function done(){ toast("📋 <b>Temporary password copied</b> — give it to the worker."); }
+          function fallback(){
+            box.focus(); box.select();
+            try { document.execCommand("copy"); done(); }
+            catch(e){ toast("Select the password above and copy it manually."); }
+          }
+          if(navigator.clipboard && navigator.clipboard.writeText){
+            navigator.clipboard.writeText(box.value).then(done).catch(fallback);
+          } else fallback();
         });
 
         /* ================= Plan view (from Electrical_Room.pdf) ================= */
@@ -1272,13 +1697,14 @@
           else if(act==="photo") openPhoto(idx);
           else if(act==="planview") viewOnPlan(idx);
         });
-        $("scrim").addEventListener("click", closeSheets);
+        $("scrim").addEventListener("click", function(){ clearTempPw(); closeSheets(); });
         $("pvClose").addEventListener("click", function(){ $("photoView").classList.remove("show"); });
 
         /* ================= Tabs / filters / search ================= */
         document.querySelectorAll(".tab").forEach(function(tab){
           tab.addEventListener("click", function(){
             switchTab(tab.getAttribute("data-tab"));
+            if(tab.getAttribute("data-tab") === "admin"){ loadAdminUsers(); renderAdminResults(); }
             refreshEvents();
           });
         });
@@ -1349,6 +1775,10 @@
               var user = { id:r.emp_id, name:r.name, pos:r.job_title || "", loc:r.location || "" };
               $("loginError").classList.remove("show");
               $("loginPw").value = "";
+              if(r.must_change_password === true){
+                showForcedPw(user, pw);
+                return;
+              }
               try { localStorage.setItem(SESSION_KEY, JSON.stringify(user)); } catch(e){}
               afterLogin(user, false);
             })
@@ -1358,7 +1788,10 @@
             });
         });
         function signOut(){
-          closeSheets(); $("photoView").classList.remove("show");
+          closeSheets(); clearTempPw();
+          pendingUser = null; pendingPw = ""; adminPending = null;
+          $("forcedPw").classList.remove("show");
+          $("photoView").classList.remove("show");
           try { localStorage.removeItem(SESSION_KEY); } catch(e){}
           currentUser = null; dataLoaded = false;
           updateResetVisibility();
